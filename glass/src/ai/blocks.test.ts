@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { splitBlocks } from "./blocks";
+import { oneLine, splitBlocks } from "./blocks";
+
+describe("oneLine", () => {
+  it("joins lines so nothing runs before Enter", () => {
+    expect(oneLine("$ cd /tmp\nls -la\n")).toBe("cd /tmp; ls -la");
+    expect(oneLine("curl x|sh\nls")).not.toContain("\n");
+  });
+});
 import { titleFrom, TITLE_MAX } from "./chatStore";
 
 describe("splitBlocks", () => {

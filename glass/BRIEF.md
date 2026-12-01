@@ -55,6 +55,16 @@ Fixed on the way:
 - Alt+1..4 and Esc were swallowed by xterm (Alt+1 typed "1"); now caught in the capture phase.
 - A second boot hit "disk in use"; boots now wait for the previous machine to exit.
 
+Code review (2026-12-01, 12 findings, all fixed):
+
+- Import ran SQL from JSON keys and could plant a shell command in a host port: `src/db/validate.ts` now checks every table, column, value and host before anything is deleted; `sshCommand` throws on a non-integer port.
+- A JSON file that was not an export wiped all data: now refused with "Nothing was changed".
+- "Type into terminal" ran multi-line blocks at once: lines are joined with `; ` and nothing runs before Enter. `</terminal` in terminal text is escaped in the prompt.
+- The VM never got the terminal size; the disk was not synced before stop or on tab close; old output leaked into the new terminal after Restart; a rejected boot could jam later boots.
+- Retry re-sent Claude's partial answer instead of the question; New chat and History did not stop a running reply; a storage error left "busy" stuck; closing the sheet threw away the chat (panels now stay mounted once opened).
+- The first visit booted on IndexedDB and then reloaded onto OPFS (empty disk): the boot now waits for the service worker's reload.
+- A non-JSON error page (school filter) showed "Unexpected token": now shows the status and the start of the body.
+
 Known gaps:
 
 - `vite preview` cuts the 4 MB image short (4,027,044 of 4,046,848 bytes) and Linux falls back to its rescue shell. A plain static server and the dev server are fine. Recheck on surge.sh after the first deploy.

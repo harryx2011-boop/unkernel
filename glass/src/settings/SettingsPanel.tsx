@@ -47,8 +47,8 @@ export function SettingsPanel({ prefs, setPrefs, vm }: PanelProps) {
     try {
       await importAll(JSON.parse(await f.text()));
       setDataMsg("Imported. Reopen a panel to see it.");
-    } catch {
-      setDataMsg("That file is not a Glass data export.");
+    } catch (e) {
+      setDataMsg(e instanceof SyntaxError ? "That file is not JSON." : `Nothing was changed. ${(e as Error).message}`);
     }
   }
 

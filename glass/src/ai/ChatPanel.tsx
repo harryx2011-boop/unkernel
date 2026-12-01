@@ -10,13 +10,14 @@ import { ChatHistory } from "./ChatHistory";
 import { MessageBody } from "./MessageBody";
 
 export function ChatPanel({ prefs, vm, open, typeIntoTerminal }: PanelProps) {
-  const [chatId, setChatId] = useState<number | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<ChatRow[] | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const chatIdRef = useRef<number | null>(null);
+  const lastAsk = useRef<{ base: ChatTurn[]; text: string; saved: boolean } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,35 +38,48 @@ export function ChatPanel({ prefs, vm, open, typeIntoTerminal }: PanelProps) {
     );
   }
 
-  async function send(base: ChatTurn[], text: string) {
+  async function send(base: ChatTurn[], text: string, alreadySaved = false) {
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+    const stale = () => abort.current !== controller;
+    const next: ChatTurn[] = [...base, { role: "user", content: text }];
+    let reply = "";
+    let id = chatIdRef.current;
+    lastAsk.current = { base, text, saved: alreadySaved };
     setError(null);
     setBusy(true);
-    const user: ChatTurn = { role: "user", content: text };
-    const id = chatId ?? (await createChat(text));
-    if (chatId === null) setChatId(id);
-    if (base.at(-1)?.content !== text) await addTurn(id, user);
-    const next = base.at(-1)?.content === text ? base : [...base, user];
-    let reply = "";
     setTurns([...next, { role: "assistant", content: "" }]);
-    abort.current = new AbortController();
     try {
+      if (id === null) {
+        id = await createChat(text);
+        chatIdRef.current = id;
+      }
+      if (!alreadySaved) await addTurn(id, next[next.length - 1]);
+      lastAsk.current.saved = true;
       await streamChat({
         apiKey: prefs.apiKey,
         model: prefs.model,
         turns: next,
         terminal: prefs.shareTerminal ? vm.tail() : undefined,
-        signal: abort.current.signal,
+        signal: controller.signal,
         onText: (t) => {
           reply += t;
-          setTurns([...next, { role: "assistant", content: reply }]);
+          if (!stale()) setTurns([...next, { role: "assistant", content: reply }]);
         },
       });
+      await addTurn(id, { role: "assistant", content: reply });
+      lastAsk.current = null;
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setError((e as Error).message);
+      const stopped = (e as Error).name === "AbortError";
+      if (stopped && reply && id !== null) await addTurn(id, { role: "assistant", content: reply }).catch(() => {});
+      if (stopped && reply) lastAsk.current = null;
+      if (!stale()) {
+        if (!stopped) setError((e as Error).message);
+        if (!stopped || !reply) setTurns(next);
+      }
     } finally {
-      setBusy(false);
-      if (reply) await addTurn(id, { role: "assistant", content: reply });
-      else setTurns(next);
+      if (!stale()) setBusy(false);
     }
   }
 
@@ -76,16 +90,30 @@ export function ChatPanel({ prefs, vm, open, typeIntoTerminal }: PanelProps) {
     void send(turns, text);
   }
 
-  async function pick(row: ChatRow) {
-    setChatId(row.id);
-    setTurns(await loadTurns(row.id));
+  function retry() {
+    const ask = lastAsk.current;
+    if (ask) void send(ask.base, ask.text, ask.saved);
+  }
+
+  function reset(id: number | null, rows: ChatTurn[]) {
+    abort.current?.abort();
+    abort.current = null;
+    chatIdRef.current = id;
+    lastAsk.current = null;
+    setTurns(rows);
+    setBusy(false);
+    setError(null);
     setHistory(null);
+  }
+
+  async function pick(row: ChatRow) {
+    reset(row.id, await loadTurns(row.id));
   }
 
   return (
     <div className="flex h-full flex-col">
       <div className="flex gap-1 px-4">
-        <Button variant="ghost" size="sm" className="press" onClick={() => (setChatId(null), setTurns([]), setHistory(null))}>
+        <Button variant="ghost" size="sm" className="press" onClick={() => reset(null, [])}>
           <Plus /> New chat
         </Button>
         <Button variant="ghost" size="sm" className="press" onClick={async () => setHistory(history ? null : await listChats())}>
@@ -113,7 +141,7 @@ export function ChatPanel({ prefs, vm, open, typeIntoTerminal }: PanelProps) {
           {error && (
             <div role="alert" className="text-sm text-destructive">
               {error}
-              <Button variant="ghost" size="sm" className="press ml-2" onClick={() => send(turns, turns.at(-1)?.content ?? "")}>
+              <Button variant="ghost" size="sm" className="press ml-2" onClick={retry}>
                 Retry
               </Button>
             </div>

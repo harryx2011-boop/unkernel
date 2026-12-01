@@ -4,11 +4,23 @@ export type BootOptions = { wisp: string };
 
 const DISTRO_PATH = "distros/alpine.erofs";
 
+declare global {
+  interface Window {
+    __coiPending?: boolean;
+  }
+}
+
 export function canUseWorker() {
   return typeof SharedArrayBuffer === "function" && globalThis.crossOriginIsolated === true && typeof Worker === "function";
 }
 
-export function bootVm({ wisp }: BootOptions): Promise<KernelHandle> {
+export function waitForIsolation(): Promise<void> {
+  if (!window.__coiPending) return Promise.resolve();
+  return new Promise((resolve) => window.addEventListener("coi-failed", () => resolve(), { once: true }));
+}
+
+export async function bootVm({ wisp }: BootOptions): Promise<KernelHandle> {
+  await waitForIsolation();
   const worker = canUseWorker();
   return createKernel({
     worker,

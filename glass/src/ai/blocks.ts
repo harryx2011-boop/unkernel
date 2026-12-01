@@ -15,6 +15,14 @@ export function splitBlocks(md: string): Block[] {
   return out;
 }
 
+export function oneLine(code: string) {
+  return code
+    .split("\n")
+    .map((l) => l.replace(/^\s*\$\s+/, "").trim())
+    .filter(Boolean)
+    .join("; ");
+}
+
 export function isShell(lang: string) {
   return ["", "sh", "bash", "shell", "console", "zsh"].includes(lang);
 }

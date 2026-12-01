@@ -26,3 +26,10 @@ CREATE TABLE IF NOT EXISTS hosts (
 `;
 
 export const EXPORT_TABLES = ["chats", "messages", "bandit", "hosts"] as const;
+
+export const COLUMNS: Record<(typeof EXPORT_TABLES)[number], readonly string[]> = {
+  chats: ["id", "title", "created_at"],
+  messages: ["id", "chat_id", "role", "content", "created_at"],
+  bandit: ["level", "password", "solved_at"],
+  hosts: ["id", "label", "host", "port", "user"],
+};

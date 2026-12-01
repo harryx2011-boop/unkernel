@@ -19,10 +19,22 @@ if (typeof window === "undefined") {
       }),
     );
   });
-} else if (!window.crossOriginIsolated && window.isSecureContext && "serviceWorker" in navigator && !sessionStorage.getItem("coi-tried")) {
-  navigator.serviceWorker.register(document.currentScript.src).then((reg) => {
-    sessionStorage.setItem("coi-tried", "1");
-    if (reg.active && !navigator.serviceWorker.controller) location.reload();
-    else reg.addEventListener("updatefound", () => reg.installing?.addEventListener("statechange", (ev) => ev.target.state === "activated" && location.reload()));
-  });
+} else if (window.crossOriginIsolated) {
+  sessionStorage.removeItem("coi-tries");
+} else if (window.isSecureContext && "serviceWorker" in navigator) {
+  const tries = Number(sessionStorage.getItem("coi-tries") || 0);
+  if (tries < 2) {
+    window.__coiPending = true;
+    sessionStorage.setItem("coi-tries", String(tries + 1));
+    const giveUp = () => {
+      window.__coiPending = false;
+      window.dispatchEvent(new Event("coi-failed"));
+    };
+    navigator.serviceWorker.register(document.currentScript.src).then((reg) => {
+      if (reg.active) return location.reload();
+      reg.addEventListener("updatefound", () =>
+        reg.installing?.addEventListener("statechange", (ev) => ev.target.state === "activated" && location.reload()),
+      );
+    }, giveUp);
+  }
 }

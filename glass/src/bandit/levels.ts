@@ -12,6 +12,7 @@ export function banditUrl(level: number) {
 }
 
 export function sshCommand(user: string, host: string, port: number) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`Bad SSH port: ${String(port)}`);
   const safe = (s: string) => s.replace(/[^A-Za-z0-9._@-]/g, "");
   return port === 22 ? `ssh ${safe(user)}@${safe(host)}` : `ssh ${safe(user)}@${safe(host)} -p ${port}`;
 }

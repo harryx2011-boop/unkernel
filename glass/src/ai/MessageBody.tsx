@@ -1,6 +1,6 @@
 import { CornerDownLeft } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
-import { isShell, splitBlocks } from "./blocks";
+import { isShell, oneLine, splitBlocks } from "./blocks";
 
 export function MessageBody({ text, onType }: { text: string; onType: (cmd: string) => void }) {
   return (
@@ -26,7 +26,7 @@ export function MessageBody({ text, onType }: { text: string; onType: (cmd: stri
                 label="Type into terminal"
                 icon={<CornerDownLeft />}
                 size="sm"
-                onClick={() => onType(b.code)}
+                onClick={() => onType(oneLine(b.code))}
                 className="press absolute top-1.5 right-1.5"
               />
             )}

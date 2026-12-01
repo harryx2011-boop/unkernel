@@ -1,5 +1,7 @@
 # unkernel Glass: brief
 
+Status: built, reviewed and pushed (76b0f68, 2026-12-01). Next: surge.sh deploy once Harry picks the name.
+
 Updated 2026-11-30 (evening session). Fork: `C:\devprojects\unkernel` = GitHub `harryx2011-boop/unkernel` (fork of `pithings/unkernel`, GPL-2.0). The app lives in `glass/`.
 
 ## What it is

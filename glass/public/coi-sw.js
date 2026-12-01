@@ -2,22 +2,40 @@
 // page is cross-origin isolated and unkernel can run in a worker on several CPUs.
 // Same idea as coi-serviceworker (MIT, Guido Zuidhof).
 if (typeof window === "undefined") {
+  const ASSETS = "glass-assets-v1";
+  const isolate = (res) => {
+    if (res.status === 0) return res;
+    const headers = new Headers(res.headers);
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+    headers.set("Cross-Origin-Resource-Policy", "same-origin");
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  };
+  const family = (path) => path.slice(path.lastIndexOf("/") + 1).replace(/-[\w-]{8}\.\w+$/, "");
+  const cacheFirst = async (req) => {
+    const cache = await caches.open(ASSETS);
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    const res = isolate(await fetch(req));
+    if (res.ok) {
+      const path = new URL(req.url).pathname;
+      for (const old of await cache.keys()) {
+        const oldPath = new URL(old.url).pathname;
+        if (oldPath !== path && family(oldPath) === family(path)) await cache.delete(old);
+      }
+      await cache.put(req, res.clone());
+    }
+    return res;
+  };
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("fetch", (e) => {
     const r = e.request;
     if (r.cache === "only-if-cached" && r.mode !== "same-origin") return;
-    if (new URL(r.url).origin !== self.location.origin) return;
-    e.respondWith(
-      fetch(r).then((res) => {
-        if (res.status === 0) return res;
-        const headers = new Headers(res.headers);
-        headers.set("Cross-Origin-Opener-Policy", "same-origin");
-        headers.set("Cross-Origin-Embedder-Policy", "require-corp");
-        headers.set("Cross-Origin-Resource-Policy", "same-origin");
-        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
-      }),
-    );
+    const url = new URL(r.url);
+    if (url.origin !== self.location.origin) return;
+    const cacheable = r.method === "GET" && !r.headers.has("range") && url.pathname.includes("/assets/");
+    e.respondWith(cacheable ? cacheFirst(r) : fetch(r).then(isolate));
   });
 } else if (window.crossOriginIsolated) {
   sessionStorage.removeItem("coi-tries");

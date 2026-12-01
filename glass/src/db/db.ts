@@ -1,0 +1,49 @@
+import sqlite3InitModule, { type Database } from "@sqlite.org/sqlite-wasm";
+import { EXPORT_TABLES, SCHEMA } from "./schema";
+
+type Row = Record<string, string | number | null>;
+
+let ready: Promise<Database> | null = null;
+
+export function openDb(): Promise<Database> {
+  ready ??= sqlite3InitModule().then((sqlite3) => {
+    const db = new sqlite3.oo1.JsStorageDb("local");
+    db.exec("PRAGMA foreign_keys = ON;");
+    db.exec(SCHEMA);
+    return db;
+  });
+  return ready;
+}
+
+export async function all<T = Row>(sql: string, bind: unknown[] = []): Promise<T[]> {
+  const db = await openDb();
+  return db.selectObjects(sql, bind as never) as T[];
+}
+
+export async function run(sql: string, bind: unknown[] = []): Promise<number> {
+  const db = await openDb();
+  db.exec({ sql, bind: bind as never });
+  return Number(db.selectValue("SELECT last_insert_rowid()"));
+}
+
+export async function exportAll(): Promise<Record<string, Row[]>> {
+  const out: Record<string, Row[]> = {};
+  for (const t of EXPORT_TABLES) out[t] = await all(`SELECT * FROM ${t}`);
+  return out;
+}
+
+export async function importAll(dump: Record<string, Row[]>) {
+  const db = await openDb();
+  db.transaction(() => {
+    for (const t of [...EXPORT_TABLES].reverse()) db.exec(`DELETE FROM ${t}`);
+    for (const t of EXPORT_TABLES) {
+      for (const row of dump[t] ?? []) {
+        const cols = Object.keys(row);
+        db.exec({
+          sql: `INSERT INTO ${t} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`,
+          bind: cols.map((c) => row[c]) as never,
+        });
+      }
+    }
+  });
+}

@@ -1,0 +1,36 @@
+const ANSI = /\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][0-9A-B]|\x1b[=>78]/g;
+
+export const TAIL_MAX_CHARS = 6000;
+
+export function stripAnsi(s: string) {
+  return s.replace(ANSI, "").replace(/\r(?!\n)/g, "");
+}
+
+export function appendTail(tail: string, chunk: string, max = TAIL_MAX_CHARS) {
+  const next = tail + stripAnsi(chunk);
+  return next.length > max ? next.slice(next.length - max) : next;
+}
+
+export const WELCOME = "Welcome to ";
+export const BOOT_LOG_TIMEOUT_MS = 20000;
+
+export function createBootGate(write: (s: string) => void) {
+  let open = false;
+  let held = "";
+  const flush = () => {
+    if (open) return;
+    open = true;
+    write(held);
+    held = "";
+  };
+  const feed = (s: string) => {
+    if (open) return write(s);
+    held += s;
+    const at = held.indexOf(WELCOME);
+    if (at === -1) return;
+    open = true;
+    write(held.slice(at));
+    held = "";
+  };
+  return { feed, flush };
+}

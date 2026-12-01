@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "@xterm/xterm/css/xterm.css";
+
+/* Tokens: see TOKENS.md. Three radii, one easing, one accent. */
+:root {
+  --ground: oklch(0.16 0.012 255);
+  --ink: oklch(0.97 0.005 255);
+  --ink-muted: oklch(0.8 0.015 255);
+  --accent: oklch(0.8 0.11 205);
+  --accent-ink: oklch(0.2 0.03 220);
+  --danger: oklch(0.7 0.17 25);
+  --ok: oklch(0.8 0.14 150);
+
+  --glass-tint: oklch(0.22 0.015 255 / 0.58);
+  --glass-edge: oklch(1 0 0 / 0.16);
+  --glass-shine: oklch(1 0 0 / 0.28);
+  --glass-field: oklch(1 0 0 / 0.07);
+  --glass-blur: 18px;
+
+  --radius-control: 10px;
+  --radius-sheet: 22px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-code: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  --background: var(--ground);
+  --foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--glass-field);
+  --secondary-foreground: var(--ink);
+  --muted: var(--glass-field);
+  --muted-foreground: var(--ink-muted);
+  --accent-bg: oklch(1 0 0 / 0.1);
+  --destructive: var(--danger);
+  --border: var(--glass-edge);
+  --input: var(--glass-edge);
+  --ring: var(--accent);
+  --popover: oklch(0.26 0.015 255 / 0.95);
+  --popover-foreground: var(--ink);
+  --radius: var(--radius-control);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent-bg);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-ok: var(--ok);
+  --radius-sm: calc(var(--radius-control) - 4px);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-sheet);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+  --ease-out: var(--ease-out);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Liquid Glass: in Chromium the backdrop is bent by an SVG displacement map,
+   then blurred and lifted; other engines get the blur only. */
+.glass {
+  background: var(--glass-tint);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 oklch(0 0 0 / 0.25),
+    0 18px 50px oklch(0 0 0 / 0.45);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+}
+
+.glass-liquid {
+  backdrop-filter: url(#liquid) blur(var(--glass-blur)) saturate(170%);
+}
+
+.field {
+  background: var(--glass-field);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-control);
+}
+
+.sheet {
+  transition:
+    transform 260ms var(--ease-drawer),
+    opacity 200ms var(--ease-out);
+}
+
+.sheet[data-open="false"] {
+  transform: translateX(calc(100% + 24px));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.press {
+  transition: transform 140ms var(--ease-out);
+}
+
+.press:active {
+  transform: scale(0.97);
+}
+
+.xterm .xterm-viewport {
+  background: transparent !important;
+}
+
+.xterm {
+  padding: 18px 20px 96px;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[data-open="false"] {
+    transform: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}

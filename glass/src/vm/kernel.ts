@@ -1,4 +1,5 @@
 import { createKernel, type KernelHandle } from "unkernel/web";
+import kernelUrl from "unkernel/unkernel.wasm?url";
 
 export type BootOptions = { wisp: string };
 
@@ -22,8 +23,11 @@ export function waitForIsolation(): Promise<void> {
 export async function bootVm({ wisp }: BootOptions): Promise<KernelHandle> {
   await waitForIsolation();
   const worker = canUseWorker();
+  const kernel = new URL(import.meta.env.PROD ? `${kernelUrl}.gz` : kernelUrl, location.href).href;
   return createKernel({
     worker,
+    kernel,
+    compileInWorker: worker,
     distro: new URL(DISTRO_PATH, location.href).href,
     disks: [{ kind: "data", template: "bundled", mode: "persistent", backend: worker ? "opfs" : "idb", optional: true }],
     net: wisp ? { kind: "net", backend: { kind: "wisp", servers: [wisp] } } : undefined,

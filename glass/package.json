@@ -7,7 +7,7 @@
   "scripts": {
     "fetch-distro": "node scripts/fetch-distro.mjs",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/gzip-kernel.mjs",
     "preview": "vite preview",
     "test": "vitest run"
   },

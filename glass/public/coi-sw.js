@@ -27,6 +27,17 @@ if (typeof window === "undefined") {
     }
     return res;
   };
+  const fetchUncompressed = async (req) => {
+    const headers = new Headers(req.headers);
+    headers.set("range", "bytes=0-");
+    const res = await fetch(new Request(req, { headers }));
+    const total = /\/(\d+)$/.exec(res.headers.get("content-range") ?? "")?.[1];
+    if (res.status !== 206 || !total) return isolate(res);
+    const out = new Headers(res.headers);
+    out.delete("content-range");
+    out.set("content-length", total);
+    return isolate(new Response(res.body, { status: 200, statusText: "OK", headers: out }));
+  };
   self.addEventListener("install", () => self.skipWaiting());
   self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
   self.addEventListener("fetch", (e) => {
@@ -34,8 +45,10 @@ if (typeof window === "undefined") {
     if (r.cache === "only-if-cached" && r.mode !== "same-origin") return;
     const url = new URL(r.url);
     if (url.origin !== self.location.origin) return;
-    const cacheable = r.method === "GET" && !r.headers.has("range") && url.pathname.includes("/assets/");
-    e.respondWith(cacheable ? cacheFirst(r) : fetch(r).then(isolate));
+    const whole = r.method === "GET" && !r.headers.has("range");
+    if (whole && url.pathname.includes("/assets/")) e.respondWith(cacheFirst(r));
+    else if (whole && url.pathname.includes("/distros/")) e.respondWith(fetchUncompressed(r));
+    else e.respondWith(fetch(r).then(isolate));
   });
 } else if (window.crossOriginIsolated) {
   sessionStorage.removeItem("coi-tries");

@@ -97,7 +97,7 @@ body,
 }
 
 .glass-liquid {
-  backdrop-filter: url(#liquid) blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%) url(#liquid);
 }
 
 .field {

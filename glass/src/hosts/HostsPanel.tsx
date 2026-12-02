@@ -3,11 +3,11 @@ import { Terminal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import type { PanelProps } from "../panels/types";
+import type { PageProps } from "../pages/types";
 import { sshCommand } from "../bandit/levels";
 import { addHost, deleteHost, listHosts, parseTarget, type HostRow } from "./hostsStore";
 
-export function HostsPanel({ typeIntoTerminal }: PanelProps) {
+export function HostsPanel({ typeIntoTerminal }: PageProps) {
   const [hosts, setHosts] = useState<HostRow[]>([]);
   const [target, setTarget] = useState("");
   const [error, setError] = useState<string | null>(null);

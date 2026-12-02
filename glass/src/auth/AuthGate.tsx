@@ -53,9 +53,11 @@ function SignInCard({ gate }: { gate: Gate }) {
 
   return (
     <main className="fixed inset-0 grid place-items-center p-4">
-      <section className="glass w-[min(400px,100%)] rounded-[var(--radius-sheet)] p-6">
+      <div className="aurora" aria-hidden />
+      <div className="grain" aria-hidden />
+      <section className="glass-card rise relative z-[2] w-[min(400px,100%)] p-6">
         <h1 className="text-lg font-semibold leading-tight">unkernel Glass</h1>
-        <p className="mt-2 text-sm leading-relaxed text-pretty text-muted-foreground">
+        <p className="mt-2 text-sm leading-relaxed text-pretty text-ink-muted">
           Sign in with the owner's Google account to start Linux.
         </p>
         {shown && (

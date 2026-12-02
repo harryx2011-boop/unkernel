@@ -3,13 +3,13 @@ import { Check, Copy, ExternalLink, Terminal } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import type { PanelProps } from "../panels/types";
+import type { PageProps } from "../pages/types";
 import { BANDIT_HOST, BANDIT_LAST_LEVEL, BANDIT_PORT, banditUrl, banditUser, sshCommand } from "./levels";
 import { loadBandit, saveBandit, type BanditRow } from "./banditStore";
 
 const LEVELS = Array.from({ length: BANDIT_LAST_LEVEL + 1 }, (_, i) => i);
 
-export function BanditPanel({ typeIntoTerminal }: PanelProps) {
+export function BanditPanel({ typeIntoTerminal }: PageProps) {
   const [rows, setRows] = useState<Map<number, BanditRow>>(new Map());
   const [copied, setCopied] = useState<number | null>(null);
 

@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { Prefs } from "../settings/prefs";
 import type { Vm } from "../vm/useVm";
 
-export type PanelProps = {
+export type PageProps = {
   vm: Vm;
   prefs: Prefs;
   setPrefs: (p: Prefs) => void;
@@ -11,10 +11,10 @@ export type PanelProps = {
   typeIntoTerminal: (text: string, run?: boolean) => void;
 };
 
-export type PanelDef = {
+export type PageDef = {
   id: string;
   label: string;
   icon: LucideIcon;
-  shortcut: string;
-  component: ComponentType<PanelProps>;
+  /** Terminal has no component: it is the live machine underneath. */
+  component?: ComponentType<PageProps>;
 };

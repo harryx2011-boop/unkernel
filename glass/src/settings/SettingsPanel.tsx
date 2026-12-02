@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
-import type { PanelProps } from "../panels/types";
+import type { PageProps } from "../pages/types";
 import { MODELS, streamChat } from "../ai/claude";
 import { exportAll, importAll } from "../db/db";
 import { signOut } from "../auth/clerk";
@@ -19,7 +19,7 @@ function Row({ title, children, hint }: { title: string; children: React.ReactNo
   );
 }
 
-export function SettingsPanel({ prefs, setPrefs, vm }: PanelProps) {
+export function SettingsPanel({ prefs, setPrefs, vm }: PageProps) {
   const [key, setKey] = useState(prefs.apiKey);
   const [wisp, setWisp] = useState(prefs.wisp);
   const [check, setCheck] = useState<Check>({ state: "idle" });

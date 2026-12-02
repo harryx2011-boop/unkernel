@@ -1,46 +1,60 @@
 @import "tailwindcss";
 @import "@xterm/xterm/css/xterm.css";
 
-/* Tokens: see TOKENS.md. Three radii, one easing, one accent. */
+/* Achroma: near-black ground, ink type, hairline lines, one aurora of light.
+   Liquid: every surface above the ground is a pane of glass cut from it.
+   Tokens only here; see TOKENS.md. */
 :root {
-  --ground: oklch(0.16 0.012 255);
-  --ink: oklch(0.97 0.005 255);
-  --ink-muted: oklch(0.8 0.015 255);
-  --accent: oklch(0.8 0.11 205);
-  --accent-ink: oklch(0.2 0.03 220);
-  --danger: oklch(0.7 0.17 25);
-  --ok: oklch(0.8 0.14 150);
+  color-scheme: dark;
 
-  --glass-tint: oklch(0.22 0.015 255 / 0.58);
-  --glass-edge: oklch(1 0 0 / 0.16);
-  --glass-shine: oklch(1 0 0 / 0.28);
-  --glass-field: oklch(1 0 0 / 0.07);
-  --glass-blur: 18px;
+  --ground: #050506;
+  --ground-soft: #0b0b0e;
+  --surface: #0f0f12;
+  --surface-2: #18181c;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.15);
+  --ink: #f6f6f7;
+  --ink-muted: #a6a6ae;
+  --danger: #f66d67;
+  --ok: #75d78d;
 
-  --radius-control: 10px;
-  --radius-sheet: 22px;
+  /* the only colour in the room: light under the floor */
+  --aurora-violet: rgb(94 59 163 / 0.55);
+  --aurora-teal: rgb(19 128 138 / 0.45);
+
+  /* glass */
+  --glass-tint: rgb(26 26 32 / 0.36);
+  --glass-tint-strong: rgb(16 16 20 / 0.7);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-edge-lit: rgb(255 255 255 / 0.26);
+  --glass-shine: rgb(255 255 255 / 0.17);
+  --glass-field: rgb(255 255 255 / 0.045);
+  --glass-blur: 22px;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
   --radius-pill: 999px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-liquid: cubic-bezier(0.22, 0.61, 0.24, 1);
 
-  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-code: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-ui: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+  --font-code: "Geist Mono Variable", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
   --background: var(--ground);
   --foreground: var(--ink);
-  --primary: var(--accent);
-  --primary-foreground: var(--accent-ink);
-  --secondary: var(--glass-field);
+  --primary: var(--ink);
+  --primary-foreground: var(--ground);
+  --secondary: var(--surface);
   --secondary-foreground: var(--ink);
-  --muted: var(--glass-field);
+  --muted: var(--surface);
   --muted-foreground: var(--ink-muted);
-  --accent-bg: oklch(1 0 0 / 0.1);
+  --accent-bg: var(--surface-2);
   --destructive: var(--danger);
-  --border: var(--glass-edge);
-  --input: var(--glass-edge);
-  --ring: var(--accent);
-  --popover: oklch(0.26 0.015 255 / 0.95);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--ink-muted);
+  --popover: var(--surface-2);
   --popover-foreground: var(--ink);
   --radius: var(--radius-control);
 }
@@ -62,14 +76,28 @@
   --color-ring: var(--ring);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
   --color-ok: var(--ok);
-  --radius-sm: calc(var(--radius-control) - 4px);
+  --color-danger: var(--danger);
+  --radius-sm: calc(var(--radius-control) - 3px);
   --radius-md: var(--radius-control);
   --radius-lg: var(--radius-control);
-  --radius-xl: var(--radius-sheet);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-panel);
   --font-sans: var(--font-ui);
   --font-mono: var(--font-code);
   --ease-out: var(--ease-out);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.012em;
 }
 
 html,
@@ -77,45 +105,364 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  overflow: hidden;
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-ui);
+  font-feature-settings: "ss01", "cv01";
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  text-rendering: optimizeLegibility;
 }
 
-/* Liquid Glass: in Chromium the backdrop is bent by an SVG displacement map,
-   then blurred and lifted; other engines get the blur only. */
-.glass {
-  background: var(--glass-tint);
+body {
+  background: radial-gradient(130% 90% at 50% -10%, #0c0c10 0%, var(--ground) 48%, #020203 100%);
+}
+
+/* A cold key light from above so the panes have a gradient to catch. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 38% at 50% -8%, rgb(126 140 210 / 0.12), transparent 70%);
+}
+
+::selection {
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.1);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.22);
+  background-clip: content-box;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.4);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- light */
+
+/* The aurora is the room's only light source: three cold pools under the
+   floor, drifting so the glass above never reads as a flat fill. */
+.aurora {
+  position: fixed;
+  inset: 24% -12% -22%;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(46px) saturate(135%);
+  opacity: 1;
+  background:
+    radial-gradient(44% 46% at 80% 2%, rgb(92 122 220 / 0.17), transparent 72%),
+    radial-gradient(40% 40% at 8% 5%, rgb(122 92 212 / 0.14), transparent 72%),
+    radial-gradient(46% 62% at 16% 66%, rgb(94 59 163 / 0.62), transparent 72%),
+    radial-gradient(40% 58% at 52% 92%, rgb(19 128 138 / 0.5), transparent 74%),
+    radial-gradient(38% 60% at 88% 54%, rgb(94 59 163 / 0.5), transparent 74%);
+  animation: aurora-drift 28s var(--ease-liquid) infinite alternate;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%);
+  will-change: transform;
+}
+
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 12% 22% 18%;
+  background: radial-gradient(50% 60% at 60% 70%, rgb(120 170 255 / 0.16), transparent 70%);
+  filter: blur(30px);
+  animation: aurora-breathe 19s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-2.5%, 2%, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(2.5%, -2.5%, 0) scale(1.09);
+  }
+}
+
+@keyframes aurora-breathe {
+  from {
+    opacity: 0.5;
+    transform: translate3d(-3%, 1%, 0);
+  }
+  to {
+    opacity: 0.9;
+    transform: translate3d(4%, -2%, 0);
+  }
+}
+
+/* Fine grain keeps big gradients from banding and gives the glass a surface. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.038;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.7'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ---------------------------------------------------------------- glass */
+
+/* One material, four cuts. The recipe: a tint that lets the aurora through,
+   a light-catching top edge, a dark bottom edge to close the volume, a wide
+   soft shadow to float it, and a blurred backdrop so whatever passes under
+   shows through bent and dimmed. Chromium additionally warps the backdrop
+   with an SVG displacement map (#liquid), which is what makes the edge of a
+   pane look wet rather than frosted. */
+.glass,
+.glass-panel,
+.glass-card,
+.glass-bar,
+.glass-drawer,
+.glass-sheet {
+  background:
+    radial-gradient(150% 120% at 8% -30%, rgb(255 255 255 / 0.17), transparent 56%),
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.07) 0%,
+      rgb(255 255 255 / 0.015) 44%,
+      rgb(255 255 255 / 0.04) 100%
+    ),
+    linear-gradient(115deg, transparent 34%, rgb(255 255 255 / 0.035) 45%, transparent 56%),
+    var(--glass-tint);
   border: 1px solid var(--glass-edge);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
-    inset 0 -1px 0 oklch(0 0 0 / 0.25),
-    0 18px 50px oklch(0 0 0 / 0.45);
-  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    inset 0 -1px 0 rgb(0 0 0 / 0.45),
+    0 40px 90px -42px rgb(0 0 0 / 0.95),
+    0 0 90px -46px rgb(150 170 255 / 0.5);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.18);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.18);
 }
 
-.glass-liquid {
-  backdrop-filter: blur(var(--glass-blur)) saturate(170%) url(#liquid);
+/* A 1px lit rim: bright at the top-left, gone by the bottom-right. This is
+   what separates a pane of glass from a flat rounded rectangle. */
+.glass-card {
+  position: relative;
 }
+
+.glass-card::before,
+.glass-drawer::before,
+.glass-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    140deg,
+    rgb(255 255 255 / 0.5) 0%,
+    rgb(255 255 255 / 0.08) 26%,
+    transparent 52%,
+    rgb(255 255 255 / 0.14) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Chromium only: refract the backdrop. Engines that reject the url() keep the
+   blur from the rule above. */
+.glass-refract {
+  backdrop-filter: blur(20px) saturate(165%) brightness(1.06) url(#liquid);
+}
+
+.glass-panel {
+  position: relative;
+  border-width: 0 1px 0 0;
+  background:
+    radial-gradient(130% 40% at 50% -8%, rgb(255 255 255 / 0.085), transparent 72%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.045) 0%, rgb(255 255 255 / 0.008) 38%, rgb(255 255 255 / 0.022) 100%),
+    rgb(18 18 23 / 0.58);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset -1px 0 0 rgb(0 0 0 / 0.35),
+    18px 0 60px -44px rgb(0 0 0 / 0.9);
+}
+
+.glass-bar {
+  position: relative;
+  border-width: 0 0 1px;
+}
+
+.glass-card {
+  border-radius: var(--radius-panel);
+}
+
+.glass-sheet,
+.glass-drawer {
+  border-radius: var(--radius-panel);
+}
+
+.glass-panel::after,
+.glass-bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+  pointer-events: none;
+}
+
+.glass-hover {
+  transition:
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.glass-hover:hover {
+  border-color: var(--glass-edge-lit);
+}
+
+/* A shortcut tile: glass with a lighter hand than a panel. */
+.glass-tile {
+  background:
+    radial-gradient(120% 140% at 20% -30%, rgb(255 255 255 / 0.1), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.012));
+  border: 1px solid rgb(255 255 255 / 0.075);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 12px 26px -20px rgb(0 0 0 / 0.9);
+  transition:
+    border-color 180ms var(--ease-out),
+    background-image 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.glass-tile:hover {
+  border-color: rgb(255 255 255 / 0.2);
+  background-image:
+    radial-gradient(120% 140% at 20% -30%, rgb(255 255 255 / 0.16), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02));
+  transform: translateY(-1px);
+}
+
+/* The selected tab is a lit pill: white, with a wet top edge. */
+.tab-on {
+  background-image: linear-gradient(180deg, #ffffff 0%, #e9e9ee 55%, #dedee4 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 10px 24px -14px rgb(255 255 255 / 0.5),
+    0 2px 6px -2px rgb(0 0 0 / 0.7);
+}
+
+/* ---------------------------------------------------------------- fields */
 
 .field {
   background: var(--glass-field);
   border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
   border-radius: var(--radius-control);
-}
-
-.sheet {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    inset 0 -1px 0 rgb(0 0 0 / 0.28);
   transition:
-    transform 260ms var(--ease-drawer),
-    opacity 200ms var(--ease-out);
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 
-.sheet[data-open="false"] {
-  transform: translateX(calc(100% + 24px));
-  opacity: 0;
-  pointer-events: none;
+.field:hover {
+  border-color: rgb(255 255 255 / 0.16);
+}
+
+.field:focus,
+.field:focus-within {
+  background: rgb(255 255 255 / 0.062);
+  border-color: rgb(255 255 255 / 0.28);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 3px rgb(255 255 255 / 0.045),
+    0 12px 30px -24px #000;
+  outline: none;
+}
+
+/* The address bar is the one element that visibly bends light. */
+.address {
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3);
+  transition:
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+
+.address:hover {
+  background: rgb(255 255 255 / 0.055);
+  border-color: rgb(255 255 255 / 0.15);
+}
+
+.address:focus-within {
+  background: rgb(255 255 255 / 0.07);
+  border-color: rgb(255 255 255 / 0.28);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 0 0 3px rgb(255 255 255 / 0.045),
+    0 14px 34px -24px #000;
+}
+
+/* ---------------------------------------------------------------- surfaces */
+
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+/* User turns: a slab of the same glass, pushed to the right. */
+.bubble-user {
+  background:
+    radial-gradient(120% 160% at 12% -30%, rgb(255 255 255 / 0.11), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.032));
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 14px 30px -24px rgb(0 0 0 / 0.9);
+}
+
+.terminal-pane {
+  background: #000;
 }
 
 .press {
@@ -126,21 +473,104 @@ body,
   transform: scale(0.97);
 }
 
+/* Buttons: the primary is liquid ink; secondary and ghost are glass. */
+[data-slot="button"][data-variant="default"] {
+  background-image: linear-gradient(180deg, #ffffff 0%, #e6e6eb 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 12px 26px -18px rgb(255 255 255 / 0.55);
+}
+
+[data-slot="button"][data-variant="default"]:hover {
+  background-image: linear-gradient(180deg, #ffffff 0%, #dedee4 100%);
+}
+
+[data-slot="button"][data-variant="secondary"],
+[data-slot="button"][data-variant="ghost"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+[data-slot="button"][data-variant="secondary"] {
+  border-color: rgb(255 255 255 / 0.1);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+}
+
+[data-slot="button"][data-variant="ghost"]:hover {
+  background-color: rgb(255 255 255 / 0.07);
+}
+
+/* ---------------------------------------------------------------- loader */
+
+/* Lattice: a 3x3 grid lit in a diagonal wave, drawn in CSS. */
+.lattice {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 5px);
+  gap: 3px;
+}
+
+.lattice > i {
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: var(--ink);
+  opacity: 0.16;
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.22);
+  animation: lattice 1.15s var(--ease-out) infinite;
+  animation-delay: calc(var(--d) * 0.105s);
+}
+
+@keyframes lattice {
+  30% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  60%,
+  100% {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------- terminal */
+
 .xterm .xterm-viewport {
   background: transparent !important;
 }
 
 .xterm {
-  padding: 18px 20px 96px;
   height: 100%;
   box-sizing: border-box;
+  padding: 16px 18px;
+}
+
+/* ---------------------------------------------------------------- motion */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 260ms var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[data-open="false"] {
-    transform: none;
+  .aurora,
+  .aurora::after,
+  .lattice > i,
+  .rise {
+    animation: none;
   }
-  .press:active {
+
+  .press:active,
+  .glass-tile:hover {
     transform: none;
   }
 }

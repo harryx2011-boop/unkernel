@@ -9,6 +9,7 @@ Fork of pithings/unkernel (GPL-2.0). Upstream code is unchanged; this fork adds 
 
 ## Log
 
+- 2026-12-02: the browser shell (sidebar, tabs, address bar, Claude page) rebuilt in `glass/` because commits 5369946..7b945fb never reached GitHub, then restyled: Achroma tokens from the live build plus a liquid-glass material, Geist, a drifting aurora and a lit rim on every pane. Old chats are reachable under 768 px through a glass drawer. 29/29 tests, build, and browser screenshots at 1440 and 390.
 - 2026-12-01: Google sign-in gate (Clerk app "unkernel Glass": Google only, restricted sign-up, allowlist of Harry's email enforced on sign-in). The gate runs in the browser; details and limit in `glass/BRIEF.md`.
 - 2026-12-01: deployed to unkernel-local.surge.sh (Harry's name). Gzipped kernel (12.69 to 4.84 MB), service-worker cache for hashed build files (warm shell 0.73 s), fix for surge gzipping the distro image short (range fetch in the service worker), glass edge band removed.
 - 2026-12-01: code-reviewer pass on a027e79 found 12 defects (2 high: SQL and shell injection through data import); all fixed, 24 unit tests, Bandit login and live chat checked again on the built site served without isolation headers.

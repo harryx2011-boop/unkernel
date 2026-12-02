@@ -5,10 +5,11 @@ Fork of pithings/unkernel (GPL-2.0). Upstream code is unchanged; this fork adds 
 ## Current state
 
 - `glass/` runs in Chrome/Edge 137+: Alpine in xterm.js, Wisp network (default `wss://wisp.mercurywork.shop/`), Claude chat with the user's own key, Bandit panel, saved SSH hosts, SQLite with JSON export.
-- Not deployed. The surge.sh name is Harry's pick.
+- LIVE at https://unkernel-local.surge.sh (deploy command in `glass/BRIEF.md`).
 
 ## Log
 
+- 2026-12-01: deployed to unkernel-local.surge.sh (Harry's name). Gzipped kernel (12.69 to 4.84 MB), service-worker cache for hashed build files (warm shell 0.73 s), fix for surge gzipping the distro image short (range fetch in the service worker), glass edge band removed.
 - 2026-12-01: code-reviewer pass on a027e79 found 12 defects (2 high: SQL and shell injection through data import); all fixed, 24 unit tests, Bandit login and live chat checked again on the built site served without isolation headers.
 - 2026-12-01: first commit a027e79 pushed (glass app, 17 unit tests, browser checks of boot, Bandit login and chat). Fixed a React crash from `scrollTo` returning a Promise in current Chromium. code-reviewer pass dispatched on the commit.
 - 2026-11-30: forked; Harry's picks recorded in `glass/BRIEF.md`.

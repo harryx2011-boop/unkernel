@@ -1,6 +1,18 @@
 # unkernel Glass: brief
 
-Status: built, reviewed and pushed (76b0f68, 2026-12-01). Next: surge.sh deploy once Harry picks the name.
+Status: LIVE at https://unkernel-local.surge.sh (Harry picked the name, 2026-12-01; HTTPS forced). Built, reviewed, deployed (6f80ca0). Boot, Bandit level 0 login and Claude chat pass on the live URL.
+
+## Speed (live URL, headless Edge, 2026-12-01)
+
+| Measure | Value |
+| --- | --- |
+| Kernel download | 4.84 MB gzipped (was 12.69 MB: surge sends .wasm uncompressed, so the build writes a level-9 `.gz` the SDK unpacks) |
+| Cold visit, page load to shell | 1.58 s (about 3.3 s from navigation, including the one service-worker reload) |
+| Warm visit, page load to shell | 0.73 s (kernel and app files served from the service-worker cache) |
+
+Deploy: `cd C:\devprojects\unkernel\glass && npm run build && npx surge dist https://unkernel-local.surge.sh`.
+
+Live-only trap found: surge gzips `alpine.erofs` on the fly for a whole-file GET and the stream ends 19,804 bytes short (Linux falls back to the `base ~ #` rescue shell). `public/coi-sw.js` now fetches it as `Range: bytes=0-` (served uncompressed) and returns a full 200. `vite preview` had the same fault.
 
 Updated 2026-11-30 (evening session). Fork: `C:\devprojects\unkernel` = GitHub `harryx2011-boop/unkernel` (fork of `pithings/unkernel`, GPL-2.0). The app lives in `glass/`.
 
@@ -77,6 +89,6 @@ Known gaps:
 
 ## Next steps
 
-1. Harry picks a surge name, then: `cd C:\devprojects\unkernel\glass && npm run build && npx surge dist <name>.surge.sh`. Check boot, Bandit and chat on the live URL.
+1. Done: live at unkernel-local.surge.sh.
 2. Rotate the API key (it sat in a chat transcript).
 3. Critic pass and Direction B comp if Harry wants a choice.

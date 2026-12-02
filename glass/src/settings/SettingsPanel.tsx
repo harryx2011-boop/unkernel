@@ -5,6 +5,7 @@ import { Segmented } from "@/components/ui/segmented";
 import type { PanelProps } from "../panels/types";
 import { MODELS, streamChat } from "../ai/claude";
 import { exportAll, importAll } from "../db/db";
+import { signOut } from "../auth/clerk";
 
 type Check = { state: "idle" } | { state: "checking" } | { state: "ok" } | { state: "error"; message: string };
 
@@ -92,6 +93,10 @@ export function SettingsPanel({ prefs, setPrefs, vm }: PanelProps) {
 
       <Row title="Linux">
         <Button variant="secondary" className="press" onClick={vm.reboot}>Restart Linux</Button>
+      </Row>
+
+      <Row title="Account">
+        <Button variant="secondary" className="press" onClick={() => void signOut()}>Sign out</Button>
       </Row>
     </div>
   );

@@ -2,6 +2,13 @@
 
 Status: LIVE at https://unkernel-local.surge.sh (Harry picked the name, 2026-12-01; HTTPS forced). Built, reviewed, deployed (6f80ca0). Boot, Bandit level 0 login and Claude chat pass on the live URL.
 
+## Sign-in lock (2026-12-01, Harry's pick: "Clerk inside the page")
+
+- Clerk app "unkernel Glass" (`app_3MtnzjWtNNciKkDqM307LwDNGxA`, development instance; a production instance needs a domain Harry owns). Google is the only sign-in method (email code and password off). Sign-up mode is `restricted`, the allowlist holds only Harry's email and is enforced on sign-in, and his user was created ahead through the Backend API. Sessions end after 2 h idle or 12 h total.
+- `src/auth/AuthGate.tsx` mounts nothing (no Linux boot, no stored key read) until `src/auth/allow.ts` passes: a verified primary email whose SHA-256 matches the owner's (the email itself is not in the repo or bundle). Any other signed-in user is signed out. Settings has Sign out.
+- Clerk is bundled from npm (`@clerk/clerk-js/no-rhc`), so no script loads from a CDN, and it runs under COEP.
+- Limit, told to Harry before he picked: the gate runs in the browser. surge serves the files to anyone, and the code is public on GitHub. A server-side lock needs Cloudflare Access or surge Pro `AUTH`.
+
 ## Speed (live URL, headless Edge, 2026-12-01)
 
 | Measure | Value |

@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { EMPTY_BROWSER_STATE, type BrowserHandle, type BrowserPublicState } from "./browser/BrowserPage";
+import { EMPTY_BROWSER_STATE, type BrowserHandle, type BrowserPublicState } from "./browser/state";
 import { PAGES, pageById, terminalPage } from "./pages/registry";
 import type { PageProps } from "./pages/types";
 import { loadPrefs, savePrefs, type Prefs } from "./settings/prefs";

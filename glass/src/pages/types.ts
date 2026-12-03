@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { PageMeta } from "./meta";
-import type { BrowserHandle, BrowserPublicState } from "../browser/BrowserPage";
+import type { BrowserHandle, BrowserPublicState } from "../browser/state";
 import type { Prefs } from "../settings/prefs";
 import type { Vm } from "../vm/useVm";
 

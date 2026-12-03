@@ -2,25 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { Globe2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getController, type ScramjetFrame } from "./scramjet";
+import { EMPTY_BROWSER_STATE, type BrowserHandle, type BrowserPublicState } from "./state";
 import { normalizeTarget } from "./url";
-
-export type BrowserPublicState = {
-  /** Empty while the start screen is up and the proxy engine may not be loaded
-   *  yet. */
-  url: string;
-  loading: boolean;
-  canBack: boolean;
-  canForward: boolean;
-  error: string | null;
-};
-
-export type BrowserHandle = {
-  go: (url: string) => void;
-  back: () => void;
-  forward: () => void;
-  reload: () => void;
-};
-
 type Props = {
   /** The URL to open. The counter changes when the shell asks again (even for
    *  the same target). */
@@ -31,13 +14,6 @@ type Props = {
   onState: (state: BrowserPublicState) => void;
 };
 
-export const EMPTY_BROWSER_STATE: BrowserPublicState = {
-  url: "",
-  loading: false,
-  canBack: false,
-  canForward: false,
-  error: null,
-};
 const TIMEOUT_MS = 30_000;
 const MAX_HISTORY = 50;
 

@@ -232,14 +232,13 @@ the owner; the code only keeps the notices next to the bundles.
 - On the built server: COOP/COEP and `/healthz`, all `public/proxy/` assets 200,
   missing asset 404, `Range` 206/416, Alpine boots to `Welcome to Alpine Linux`,
   and the Browser page loads `example.com` through `/~/sj/…` with its real body.
-- Reverted UI on the built server: the app opens on the terminal; the Browser
-  tab shows the Achroma empty card (background rgb(7, 7, 8), no canvas, no
-  `.start` rules, no Home button) with Reload disabled and no Scramjet/libcurl
-  request; typing `example.com` replaces it with the real page. Back/Forward
-  between `example.com` and `example.org`, Reload, and closing and reopening the
-  Browser tab all keep the right page (reopening resumes `example.org`). With a
-  dummy key, Settings saved it, showed the API's 401 and the Claude page opened
-  with its composer.
+- Browser on the built server: the app opens on the terminal; a new Browser tab
+  shows the Achroma empty card with Reload disabled and loads no proxy code
+  until an address is typed; `example.com` replaces it with the real page.
+  Back/Forward between `example.com` and `example.org`, Reload, and closing and
+  reopening the Browser tab all keep the right page (reopening resumes
+  `example.org`). With a dummy key, Settings saved it, showed the API's 401 and
+  the Claude page opened with its composer.
 - Not checked: a real Google sign-in on a new origin, a second relay, a phone
   (the 390 px layout was emulated in the desktop browser).
 

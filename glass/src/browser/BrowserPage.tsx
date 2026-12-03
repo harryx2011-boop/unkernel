@@ -31,7 +31,7 @@ type Props = {
   onState: (state: BrowserPublicState) => void;
 };
 
-const EMPTY: BrowserPublicState = {
+export const EMPTY_BROWSER_STATE: BrowserPublicState = {
   url: "",
   loading: false,
   canBack: false,
@@ -54,7 +54,7 @@ const canonical = (url: string): string => {
 };
 
 export function BrowserPage({ initial, wisp, register, onState }: Props): ReactElement {
-  const [state, setState] = useState<BrowserPublicState>(() => ({ ...EMPTY, url: initial.url }));
+  const [state, setState] = useState<BrowserPublicState>(() => ({ ...EMPTY_BROWSER_STATE, url: initial.url }));
   const [bootNonce, setBootNonce] = useState(0);
   /** The empty start screen covers the frame until the first proxied document
    *  loads, so a slow bundle download never shows a blank white pane. */
@@ -248,7 +248,6 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
    *  iframe would stay in the controller's frame list for good. */
   const retry = useCallback(() => {
     const url = stateRef.current.url;
-    if (!url) return;
     if (frameRef.current) {
       open(url);
       return;
@@ -301,7 +300,8 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
     // The start screen needs no proxy engine. Starting it here would download
     // the Scramjet and libcurl bundles (and hold a controller) before the user
     // has asked for a single page.
-    if (!pendingRef.current && !initialRef.current.url) {
+    const startUrl = pendingRef.current ?? initialRef.current.url;
+    if (!startUrl) {
       clearTimer();
       setShowEmpty(true);
       commit({ url: "", loading: false, error: null });
@@ -317,14 +317,9 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
         frameRef.current = frame;
         iframe.addEventListener("load", handleLoad);
 
-        const target = pendingRef.current ?? initialRef.current.url;
+        const target = pendingRef.current ?? startUrl;
         pendingRef.current = null;
-        if (target) open(target);
-        else {
-          clearTimer();
-          setShowEmpty(true);
-          commit({ url: "", loading: false, error: null });
-        }
+        open(target);
       } catch (error) {
         if (cancelled) return;
         clearTimer();

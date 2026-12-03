@@ -120,10 +120,10 @@ precise system:
 - **Layout:** sidebar 248 px (280 px phone drawer); top bar 52 px; page column
   840 px; chat rail 272 px and a 760 px message column. Settings is a divided
   list inside one card. The Browser page is a full-height frame under the shell's
-  address bar; until the first document loads it shows the same Achroma empty
-  state as the other pages (`.empty-mark`, no canvas, no colour), and the
-  location is persisted so reopening the tab does not turn that state into the
-  last site.
+  address bar; a fresh Browser tab shows the same Achroma empty state as the
+  other pages (`.empty-mark`, no canvas, no colour) until its first document
+  loads, and the address is persisted so reopening the tab resumes the last
+  page.
 - **Icons:** Lucide throughout. Page icons (Terminal, Globe2, MessageSquare,
   Settings) and the three sidebar shortcuts (MonitorSmartphone, Sparkles,
   GitBranch) are line icons at 1.6–1.7 stroke.

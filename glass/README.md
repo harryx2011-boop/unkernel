@@ -17,7 +17,7 @@ npm run test:server    # server tests
 npm run serve          # build, then serve dist/ + relay on http://localhost:3000
 ```
 
-`npm run serve` is the real deployment shape: one Node process serves the built site, the Scramjet bundles and the Wisp relay. The app opens on the terminal; the Browser tab shows an Achroma start card, and the Scramjet bundles load on the first navigation. Needs Chrome or Edge 137 or newer (WebAssembly JSPI).
+`npm run serve` is the real deployment shape: one Node process serves the built site, the Scramjet bundles and the Wisp relay. The app opens on the terminal; a new Browser tab shows an Achroma start card, and the Scramjet bundles load on the first navigation. Needs Chrome or Edge 137 or newer (WebAssembly JSPI).
 
 ## How it fits together
 

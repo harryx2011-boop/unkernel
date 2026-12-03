@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { BrowserHandle, BrowserPublicState } from "./browser/BrowserPage";
+import { EMPTY_BROWSER_STATE, type BrowserHandle, type BrowserPublicState } from "./browser/BrowserPage";
 import { PAGES, pageById, terminalPage } from "./pages/registry";
 import type { PageProps } from "./pages/types";
 import { loadPrefs, savePrefs, type Prefs } from "./settings/prefs";
@@ -15,14 +15,12 @@ import { useVm } from "./vm/useVm";
 
 const narrow = () => window.matchMedia("(max-width: 767px)").matches;
 
-const EMPTY_BROWSER: BrowserPublicState = { url: "", loading: false, canBack: false, canForward: false, error: null };
-
 export function App() {
   const [prefs, setPrefsState] = useState<Prefs>(loadPrefs);
   const [tabs, dispatch] = useReducer(tabsReducer, terminalPage, initialTabs);
   const [sidebar, setSidebar] = useState(() => !narrow());
   const [modal, setModal] = useState(false);
-  const [browser, setBrowser] = useState<BrowserPublicState>(EMPTY_BROWSER);
+  const [browser, setBrowser] = useState<BrowserPublicState>(EMPTY_BROWSER_STATE);
   const [browserTarget, setBrowserTarget] = useState({ url: "", nonce: 0 });
   const address = useRef<HTMLInputElement>(null);
   const browserRef = useRef<BrowserHandle | null>(null);

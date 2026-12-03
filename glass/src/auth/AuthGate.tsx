@@ -67,9 +67,9 @@ function SignInCard({ gate }: { gate: Gate }) {
           <span className="brand-dot" aria-hidden />
           <span className="brand-word">Glass</span>
         </div>
-        <h1 className="text-lg font-semibold leading-tight">Sign in to browse</h1>
+        <h1 className="text-lg font-semibold leading-tight">Linux in your browser</h1>
         <p className="mt-2 text-[13px] leading-relaxed text-pretty text-ink-muted">
-          Sign in with the owner's Google account. The browser, the proxy and the machine start after this.
+          Sign in with the owner's Google account to start the machine.
         </p>
         {shown && (
           <p role="alert" className="mt-3 text-sm text-destructive">

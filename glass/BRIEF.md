@@ -18,10 +18,9 @@ and browses the web through its own proxy:
 - a Browser page: Scramjet rewrites proxied pages inside a same-origin iframe and
   libcurl fetches them over the app's Wisp relay, so the destination never sees
   the tab and pages are not blocked by CORS or frame headers;
-- a Browser home page: an omni search/address bar with a live Search/Open hint,
-  eight shortcuts, and a purple gradient ASCII field drawn once per size. The
-  app opens here, and the proxy bundles are not fetched until the first
-  navigation;
+- a Browser start screen in the same Achroma room: a small card saying pages
+  load through the relay, up until the first proxied document loads. The proxy
+  bundles are fetched only on the first navigation;
 - a Claude page that streams from the Messages API with the user's own key,
   keeps chats in SQLite and can read the last screen of the terminal;
 - JSON export and import of chats, because school PCs wipe browser data.
@@ -43,9 +42,9 @@ Linux runs behind them.
 - The relay is this origin's `/wisp/`: a WebSocket server (`wisp-js`) in the same
   Node process. Settings has a relay field; empty means same origin.
 - `src/browser/scramjet.ts` loads the three bundles only on the first
-  navigation away from the Browser home; opening the app loads none. Their npm
-  entry points are stubs that read globals, so the terminal's bundle never
-  carries the 2 MB transport.
+  navigation away from the Browser start screen; opening the app loads none.
+  Their npm entry points are stubs that read globals, so the terminal's bundle
+  never carries the 2 MB transport.
 
 ### Serving
 
@@ -81,9 +80,8 @@ Measured 2026-12-03 in Chrome (cloud browser) on the built server:
 
 - signed-out gate, fresh tab (the shipped build, Clerk loaded): **7.8 MB used,
   10.1 MB total**;
-- the home page adds no proxy code (no Scramjet/libcurl request until the first
-  navigation); its ASCII canvas is one 1.5× backing store, limited to while the
-  home page is up;
+- the Browser start screen adds no proxy code (no Scramjet/libcurl request
+  until the first navigation);
 - signed in, Alpine booted and the Browser page showing a proxied example.com:
   **19.7 MB used, 20.5 MB total** (`performance.memory`). That figure comes
   from the verification build — this tree with the gate bypassed for the run —
@@ -122,14 +120,10 @@ precise system:
 - **Layout:** sidebar 248 px (280 px phone drawer); top bar 52 px; page column
   840 px; chat rail 272 px and a 760 px message column. Settings is a divided
   list inside one card. The Browser page is a full-height frame under the shell's
-  address bar; before the first page loads it shows the home page, and a Home
-  button in the shell chrome returns to it, and the location (home or a URL) is
-  persisted so closing the tab does not turn home back into the last site. The
-  app opens on the home page; the terminal stays one sidebar click away, and in
-  the tab history behind the browser. The home page is the one deliberate
-  exception to Achroma: a violet radial gradient with a dithered ASCII field
-  (`AsciiBackdrop.tsx`, deterministic value noise, one canvas paint per resize,
-  DPR capped at 1.5).
+  address bar; until the first document loads it shows the same Achroma empty
+  state as the other pages (`.empty-mark`, no canvas, no colour), and the
+  location is persisted so reopening the tab does not turn that state into the
+  last site.
 - **Icons:** Lucide throughout. Page icons (Terminal, Globe2, MessageSquare,
   Settings) and the three sidebar shortcuts (MonitorSmartphone, Sparkles,
   GitBranch) are line icons at 1.6–1.7 stroke.
@@ -146,11 +140,11 @@ Removed: `src/bandit/`, the Bandit and hosts tables, `src/hosts/`,
   address parser, with tests. `src/pages/meta.ts`: one metadata list that feeds
   the registry, the address aliases and the sidebar.
 - `src/browser/BrowserPage.tsx`: the proxied frame, 30 s load timeout, own
-  history (50 entries), home as a first-class location (`home` in its public
-  state; no frame event can pull the overlay away), navigation by URL rather
-  than frame history, and the address read back out of the proxy URL. The
-  controller is created on the first navigation, so the home page boots with no
-  proxy code.
+  history (50 entries), a start screen shown until the first document loads (an
+  empty URL, so no frame event can pull the overlay away), navigation by URL
+  rather than frame history, and the address read back out of the proxy URL.
+  The controller is created on the first navigation, so the Browser tab opens
+  with no proxy code.
   `src/browser/scramjet.ts`: lazy bundles and the one controller.
 - `src/pages/registry.ts`: Terminal, Browser, Claude, Settings.
 
@@ -233,24 +227,19 @@ the owner; the code only keeps the notices next to the bundles.
 
 ## Checks (2026-12-03)
 
-- 50/50 Vitest tests (10 files, including preferences, tab start, address and
-  relay) and 8/8 server `node:test` tests; `tsc -b` and `npm run build` clean.
+- 48/48 Vitest tests (10 files, including preferences, address and relay) and
+  8/8 server `node:test` tests; `tsc -b` and `npm run build` clean.
 - On the built server: COOP/COEP and `/healthz`, all `public/proxy/` assets 200,
   missing asset 404, `Range` 206/416, Alpine boots to `Welcome to Alpine Linux`,
   and the Browser page loads `example.com` through `/~/sj/…` with its real body.
-- Home page on the built server at 1440×900 and 390×844: 4- and 2-column
-  shortcuts, no horizontal overflow, the ASCII canvas painted (mean sampled
-  pixel rgb(130, 11, 170)), the omni bar switching Search → Open, `example.com`
-  loading with the home page gone, the Home button clearing the address back to
-  the home page, and the Wikipedia shortcut opening wikipedia.org through the
-  proxy. With a dummy key, Settings saved it, showed the API's 401 and the
-  Claude page opened with its composer.
-- Home lifecycle on the built server: the app lands on it with no
-  scramjet/libcurl request in `performance`; a load finishing after Home stays
-  behind the overlay; navigating from home works; Back from home returns to the
-  page just left and Forward returns to home; Reload and Home are disabled at
-  home; closing the Browser tab at home and reopening it lands on home again; a
-  shortcut after that reopen still opens through the proxy.
+- Reverted UI on the built server: the app opens on the terminal; the Browser
+  tab shows the Achroma empty card (background rgb(7, 7, 8), no canvas, no
+  `.start` rules, no Home button) with Reload disabled and no Scramjet/libcurl
+  request; typing `example.com` replaces it with the real page. Back/Forward
+  between `example.com` and `example.org`, Reload, and closing and reopening the
+  Browser tab all keep the right page (reopening resumes `example.org`). With a
+  dummy key, Settings saved it, showed the API's 401 and the Claude page opened
+  with its composer.
 - Not checked: a real Google sign-in on a new origin, a second relay, a phone
   (the 390 px layout was emulated in the desktop browser).
 

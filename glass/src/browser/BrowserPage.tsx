@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
-import { TriangleAlert } from "lucide-react";
+import { Globe2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { StartPage } from "./StartPage";
 import { getController, type ScramjetFrame } from "./scramjet";
 import { normalizeTarget } from "./url";
 
 export type BrowserPublicState = {
+  /** Empty while the start screen is up and the proxy engine may not be loaded
+   *  yet. */
   url: string;
-  /** The home page is up; the URL is empty and the proxy engine may not be
-   *  loaded yet. The shell persists this, so closing the tab does not turn the
-   *  home page back into the last site. */
-  home: boolean;
   loading: boolean;
   canBack: boolean;
   canForward: boolean;
@@ -25,9 +22,9 @@ export type BrowserHandle = {
 };
 
 type Props = {
-  /** The location to open: a URL, or the home page. The counter changes when
-   *  the shell asks again (even for the same target). */
-  initial: { url: string; home: boolean; nonce: number };
+  /** The URL to open. The counter changes when the shell asks again (even for
+   *  the same target). */
+  initial: { url: string; nonce: number };
   /** The Wisp relay for this frame; empty means this origin's relay. */
   wisp: string;
   register: (handle: BrowserHandle | null) => void;
@@ -36,7 +33,6 @@ type Props = {
 
 const EMPTY: BrowserPublicState = {
   url: "",
-  home: true,
   loading: false,
   canBack: false,
   canForward: false,
@@ -58,19 +54,15 @@ const canonical = (url: string): string => {
 };
 
 export function BrowserPage({ initial, wisp, register, onState }: Props): ReactElement {
-  const [state, setState] = useState<BrowserPublicState>(() => ({
-    ...EMPTY,
-    home: initial.home || !initial.url,
-  }));
+  const [state, setState] = useState<BrowserPublicState>(() => ({ ...EMPTY, url: initial.url }));
   const [bootNonce, setBootNonce] = useState(0);
-  /** The home page covers the frame until the first proxied document loads, so
-   *  a slow bundle download never shows a blank white pane. */
-  const [showStart, setShowStart] = useState(() => initial.home || !initial.url);
+  /** The empty start screen covers the frame until the first proxied document
+   *  loads, so a slow bundle download never shows a blank white pane. */
+  const [showEmpty, setShowEmpty] = useState(() => !initial.url);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const frameRef = useRef<ScramjetFrame | null>(null);
   const stateRef = useRef<BrowserPublicState>(state);
-  const homeRef = useRef(state.home);
   const pendingRef = useRef<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const historyRef = useRef<string[]>([]);
@@ -90,7 +82,6 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
 
   /** The iframe's load event and the shell both arrive here. */
   const commit = useCallback((patch: Partial<BrowserPublicState>) => {
-    if (patch.home !== undefined) homeRef.current = patch.home;
     const next = { ...stateRef.current, ...patch };
     stateRef.current = next;
     setState(next);
@@ -186,11 +177,11 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
   const open = useCallback(
     (target: string) => {
       pendingRef.current = target;
-      commit({ url: target, home: false, loading: true, error: null });
+      commit({ url: target, loading: true, error: null });
 
       const frame = frameRef.current;
       if (!frame) {
-        // The engine is not loaded yet (the home page needs none); the boot
+        // The engine is not loaded yet (the start screen needs none); the boot
         // effect picks this target up.
         setBootNonce((n) => n + 1);
         return;
@@ -210,30 +201,15 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
   const navigate = useCallback(
     (input: string) => {
       const target = canonical(normalizeTarget(input));
-      if (!target) {
-        pendingRef.current = null;
-        clearTimer();
-        // Home is a place in this history too: Back returns to the page you
-        // were on, not the one before it.
-        remember("");
-        setShowStart(true);
-        commit({ url: "", home: true, loading: false, error: null });
-        return;
-      }
+      if (!target) return;
       remember(target);
       open(target);
     },
-    [clearTimer, commit, open, remember],
+    [open, remember],
   );
 
   const handleLoad = useCallback(() => {
     if (!frameRef.current) return;
-    // A navigation started before Home finished; the home page stays.
-    if (homeRef.current) {
-      clearTimer();
-      commit({ loading: false, error: null });
-      return;
-    }
     const synced = syncFromFrame();
     if (!synced) {
       let href = "";
@@ -245,8 +221,8 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
       if (!href || href === "about:blank") return;
     }
     clearTimer();
-    setShowStart(false);
-    commit({ loading: false, error: null, home: false });
+    setShowEmpty(false);
+    commit({ loading: false, error: null });
   }, [clearTimer, commit, syncFromFrame]);
 
   /** Back and forward differ only in the step; the page itself is opened by
@@ -259,16 +235,10 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
       const target = historyRef.current[next];
       const canBack = next > 0;
       const canForward = next < historyRef.current.length - 1;
-      if (!target) {
-        clearTimer();
-        setShowStart(true);
-        commit({ url: "", home: true, loading: false, error: null, canBack, canForward });
-        return;
-      }
       open(target);
       commit({ canBack, canForward });
     },
-    [clearTimer, commit, open],
+    [commit, open],
   );
 
   const back = useCallback(() => step(-1), [step]);
@@ -278,24 +248,18 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
    *  iframe would stay in the controller's frame list for good. */
   const retry = useCallback(() => {
     const url = stateRef.current.url;
-    const frame = frameRef.current;
-    if (frame) {
-      if (url) open(url);
-      else {
-        commit({ loading: true, error: null });
-        frame.reload();
-        armTimer();
-      }
+    if (!url) return;
+    if (frameRef.current) {
+      open(url);
       return;
     }
-    pendingRef.current = url || pendingRef.current;
+    pendingRef.current = url;
     clearTimer();
     commit({ loading: true, error: null });
     setBootNonce((n) => n + 1);
-  }, [armTimer, clearTimer, commit, open]);
+  }, [clearTimer, commit, open]);
 
   const reload = useCallback(() => {
-    if (homeRef.current) return;
     const frame = frameRef.current;
     if (!frame) {
       retry();
@@ -334,13 +298,13 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
     const iframe = iframeRef.current;
     if (!iframe) return;
 
-    // The home page needs no proxy engine. Starting it here would download the
-    // Scramjet and libcurl bundles (and hold a controller) before the user has
-    // asked for a single page.
-    if (homeRef.current && !pendingRef.current) {
+    // The start screen needs no proxy engine. Starting it here would download
+    // the Scramjet and libcurl bundles (and hold a controller) before the user
+    // has asked for a single page.
+    if (!pendingRef.current && !initialRef.current.url) {
       clearTimer();
-      setShowStart(true);
-      commit({ url: "", home: true, loading: false, error: null });
+      setShowEmpty(true);
+      commit({ url: "", loading: false, error: null });
       return;
     }
 
@@ -353,20 +317,13 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
         frameRef.current = frame;
         iframe.addEventListener("load", handleLoad);
 
-        // Home can be pressed while the bundles load.
-        if (homeRef.current && !pendingRef.current) {
-          clearTimer();
-          setShowStart(true);
-          commit({ url: "", home: true, loading: false, error: null });
-          return;
-        }
-
         const target = pendingRef.current ?? initialRef.current.url;
         pendingRef.current = null;
         if (target) open(target);
         else {
           clearTimer();
-          commit({ loading: false, home: false });
+          setShowEmpty(true);
+          commit({ url: "", loading: false, error: null });
         }
       } catch (error) {
         if (cancelled) return;
@@ -382,7 +339,7 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
       iframe.removeEventListener("load", handleLoad);
       clearTimer();
       // A retry or a relay change should resume the page that was on screen.
-      pendingRef.current = homeRef.current ? null : stateRef.current.url || pendingRef.current;
+      pendingRef.current = stateRef.current.url || pendingRef.current;
       if (frameRef.current === frame) frameRef.current = null;
       if (frame) {
         const list = controller?.frames;
@@ -413,8 +370,25 @@ export function BrowserPage({ initial, wisp, register, onState }: Props): ReactE
           allow="clipboard-read; clipboard-write; fullscreen"
           referrerPolicy="no-referrer"
         />
-        {showStart && !state.error && <StartPage onGo={navigate} wisp={wisp} />}
+        {showEmpty && !state.error && <EmptyState />}
         {state.error && <ErrorState message={state.error} onRetry={retry} />}
+      </div>
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="absolute inset-0 z-10 grid place-items-center bg-ground p-6">
+      <div className="max-w-[380px] text-center">
+        <div className="empty-mark mx-auto">
+          <Globe2 className="size-5" strokeWidth={1.6} aria-hidden />
+        </div>
+        <h2 className="mt-4 text-[15px] font-semibold tracking-[-0.015em]">A browser through the relay</h2>
+        <p className="mt-2 text-[13px] leading-relaxed text-ink-muted text-pretty">
+          Type an address above. Pages are fetched and rewritten by Scramjet over your Wisp relay, so the
+          destination never sees this tab directly.
+        </p>
       </div>
     </div>
   );

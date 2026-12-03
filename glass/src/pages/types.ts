@@ -16,7 +16,7 @@ export type PageProps = {
   setModal: (open: boolean) => void;
   /** The one Browser page: the shell owns its address bar and history buttons. */
   browser: {
-    initial: { url: string; home: boolean; nonce: number };
+    initial: { url: string; nonce: number };
     wisp: string;
     register: (handle: BrowserHandle | null) => void;
     onState: (state: BrowserPublicState) => void;

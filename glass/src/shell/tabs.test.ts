@@ -1,25 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { initialTabs, startTabs, tabsReducer } from "./tabs";
+import { initialTabs, tabsReducer } from "./tabs";
 
 const opened = (...pages: string[]) => pages.reduce((tabs, page) => tabsReducer(tabs, { type: "visit", page }), initialTabs("terminal"));
-
-describe("startTabs", () => {
-  it("opens on the browser home with the terminal behind it", () => {
-    expect(startTabs("terminal", "browser")).toEqual({
-      pinned: "terminal",
-      open: ["terminal", "browser"],
-      active: "browser",
-      history: ["terminal", "browser"],
-      index: 1,
-    });
-  });
-
-  it("keeps the terminal behind the browser in tab history", () => {
-    const back = tabsReducer(startTabs("terminal", "browser"), { type: "back" });
-    expect(back.active).toBe("terminal");
-    expect(back.open).toEqual(["terminal", "browser"]);
-  });
-});
 
 describe("tabsReducer", () => {
   it("starts with the terminal pinned and active", () => {

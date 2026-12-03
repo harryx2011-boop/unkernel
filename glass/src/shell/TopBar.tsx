@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Globe2, House, Loader2, LogOut, Maximize, PanelLeft, RotateCw, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe2, Loader2, LogOut, Maximize, PanelLeft, RotateCw, Search } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { signOut } from "../auth/clerk";
 import { pageUrl } from "./address";
@@ -13,7 +13,6 @@ type BrowserBar = {
   onBack: () => void;
   onForward: () => void;
   onReload: () => void;
-  onHome: () => void;
 };
 
 export const TopBar = forwardRef<
@@ -62,9 +61,6 @@ export const TopBar = forwardRef<
         className="press max-sm:hidden"
       />
       {browser && (
-        <IconButton label="Home" icon={<House />} onClick={browser.onHome} disabled={!browser.url} className="press" />
-      )}
-      {browser && (
         <IconButton
           label="Reload"
           icon={browser.loading ? <Loader2 className="animate-spin motion-reduce:animate-none" /> : <RotateCw />}
@@ -107,7 +103,7 @@ export const TopBar = forwardRef<
             setValue(browser ? browser.url : pageUrl(active));
           }}
           aria-label="Address"
-          placeholder={browser ? "Search or enter an address" : undefined}
+          placeholder={browser ? "Enter an address" : undefined}
           spellCheck={false}
           autoComplete="off"
           className="h-full min-w-0 flex-1 bg-transparent text-center text-[12.5px] text-ink-muted outline-none focus:text-left focus:text-ink"

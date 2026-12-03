@@ -21,15 +21,6 @@ export const initialTabs = (pinned: string): Tabs => ({
   index: 0,
 });
 
-/** The app opens on the Browser home; the pinned terminal stays behind it in
- *  the tab history (the shell's Back only drives the browser while it is up). */
-export const startTabs = (pinned: string, first: string): Tabs => ({
-  pinned,
-  open: [pinned, first],
-  active: first,
-  history: [pinned, first],
-  index: 1,
-});
 
 const opened = (tabs: Tabs, page: string): Tabs => ({
   ...tabs,

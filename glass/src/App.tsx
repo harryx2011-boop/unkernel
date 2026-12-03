@@ -8,22 +8,22 @@ import { loadPrefs, savePrefs, type Prefs } from "./settings/prefs";
 import { parseAddress } from "./shell/address";
 import { BootNotice } from "./shell/BootNotice";
 import { Sidebar } from "./shell/Sidebar";
-import { startTabs, tabsReducer } from "./shell/tabs";
+import { initialTabs, tabsReducer } from "./shell/tabs";
 import { TopBar } from "./shell/TopBar";
 import { TerminalView } from "./terminal/TerminalView";
 import { useVm } from "./vm/useVm";
 
 const narrow = () => window.matchMedia("(max-width: 767px)").matches;
 
-const EMPTY_BROWSER: BrowserPublicState = { url: "", home: true, loading: false, canBack: false, canForward: false, error: null };
+const EMPTY_BROWSER: BrowserPublicState = { url: "", loading: false, canBack: false, canForward: false, error: null };
 
 export function App() {
   const [prefs, setPrefsState] = useState<Prefs>(loadPrefs);
-  const [tabs, dispatch] = useReducer(tabsReducer, startTabs(terminalPage, "browser"));
+  const [tabs, dispatch] = useReducer(tabsReducer, terminalPage, initialTabs);
   const [sidebar, setSidebar] = useState(() => !narrow());
   const [modal, setModal] = useState(false);
   const [browser, setBrowser] = useState<BrowserPublicState>(EMPTY_BROWSER);
-  const [browserTarget, setBrowserTarget] = useState({ url: "", home: true, nonce: 0 });
+  const [browserTarget, setBrowserTarget] = useState({ url: "", nonce: 0 });
   const address = useRef<HTMLInputElement>(null);
   const browserRef = useRef<BrowserHandle | null>(null);
   const vm = useVm(prefs.wisp);
@@ -54,7 +54,7 @@ export function App() {
       if (!target) return;
       if ("page" in target) visit(target.page);
       else {
-        setBrowserTarget((t) => ({ url: target.url, home: false, nonce: t.nonce + 1 }));
+        setBrowserTarget((t) => ({ url: target.url, nonce: t.nonce + 1 }));
         visit("browser");
       }
       address.current?.blur();
@@ -71,7 +71,7 @@ export function App() {
       if ("page" in target) visit(target.page);
       else if (browserRef.current) browserRef.current.go(target.url);
       else {
-        setBrowserTarget((t) => ({ url: target.url, home: false, nonce: t.nonce + 1 }));
+        setBrowserTarget((t) => ({ url: target.url, nonce: t.nonce + 1 }));
         visit("browser");
       }
       address.current?.blur();
@@ -83,13 +83,10 @@ export function App() {
     browserRef.current = handle;
   }, []);
 
-  // Keep the location (home or the last URL) so closing and reopening the
-  // Browser tab resumes it, and Home survives a tab switch.
+  // Keep the last URL so closing and reopening the Browser tab resumes it.
   const onBrowserState = useCallback((state: BrowserPublicState) => {
     setBrowser(state);
-    setBrowserTarget((t) =>
-      t.url === state.url && t.home === state.home ? t : { ...t, url: state.url, home: state.home },
-    );
+    setBrowserTarget((t) => (t.url === state.url ? t : { ...t, url: state.url }));
   }, []);
 
   useEffect(() => {
@@ -179,7 +176,6 @@ export function App() {
                     onBack: () => browserRef.current?.back(),
                     onForward: () => browserRef.current?.forward(),
                     onReload: () => browserRef.current?.reload(),
-                    onHome: () => browserRef.current?.go(""),
                   }
                 : undefined
             }

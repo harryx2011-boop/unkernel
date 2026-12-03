@@ -27,6 +27,15 @@ describe("createBootGate", () => {
     expect(out.join("")).toBe("Welcome to Alpine\n~ $ ls\n");
   });
 
+  it("keeps the held log bounded", () => {
+    const out: string[] = [];
+    const gate = createBootGate((s) => out.push(s), 8);
+    gate.feed("0123456789");
+    gate.feed("abcdef");
+    gate.flush();
+    expect(out.join("")).toBe("89abcdef");
+  });
+
   it("shows everything held when flushed early", () => {
     const out: string[] = [];
     const gate = createBootGate((s) => out.push(s));

@@ -6,15 +6,24 @@
   "type": "module",
   "scripts": {
     "fetch-distro": "node scripts/fetch-distro.mjs",
+    "predev": "node scripts/proxy-assets.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/proxy-assets.mjs",
     "build": "tsc -b && vite build && node scripts/gzip-kernel.mjs",
+    "serve": "npm run build && node server/index.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "deploy": "npm run build && npx surge dist https://luciddreamingforreal.surge.sh",
+    "test": "vitest run",
+    "test:server": "node --test server/*.test.mjs"
   },
   "dependencies": {
     "@clerk/clerk-js": "6.48.1",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@mercuryworkshop/libcurl-transport": "2.0.5",
+    "@mercuryworkshop/scramjet": "2.1.0",
+    "@mercuryworkshop/scramjet-controller": "0.1.0",
+    "@mercuryworkshop/wisp-js": "0.4.1",
     "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
@@ -36,6 +45,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "ws": "8.18.3"
   }
 }

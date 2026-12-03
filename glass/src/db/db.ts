@@ -1,4 +1,4 @@
-import sqlite3InitModule, { type Database } from "@sqlite.org/sqlite-wasm";
+import type { Database } from "@sqlite.org/sqlite-wasm";
 import { EXPORT_TABLES, SCHEMA } from "./schema";
 import { validateDump } from "./validate";
 
@@ -7,9 +7,16 @@ type Row = Record<string, string | number | null>;
 let ready: Promise<Database> | null = null;
 
 export function openDb(): Promise<Database> {
-  ready ??= sqlite3InitModule().then((sqlite3) => {
+  // Loaded on the first query (chat or settings), not at boot: the wasm
+  // module and its worker are a large chunk for a page that may only use the
+  // terminal.
+  ready ??= import("@sqlite.org/sqlite-wasm").then(async ({ default: sqlite3InitModule }) => {
+    const sqlite3 = await sqlite3InitModule();
     const db = new sqlite3.oo1.JsStorageDb("local");
     db.exec("PRAGMA foreign_keys = ON;");
+    // Chat history is a few hundred rows, so the default 2 MiB page cache is
+    // wasted wasm heap. 1 MiB still holds every page this store touches.
+    db.exec("PRAGMA cache_size = -1024;");
     db.exec(SCHEMA);
     return db;
   });

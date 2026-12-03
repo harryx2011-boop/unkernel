@@ -1,5 +1,6 @@
 import { createKernel, type KernelHandle } from "unkernel/web";
 import kernelUrl from "unkernel/unkernel.wasm?url";
+import { relayUrl } from "../net/relay";
 
 export type BootOptions = { wisp: string };
 
@@ -28,8 +29,11 @@ export async function bootVm({ wisp }: BootOptions): Promise<KernelHandle> {
     worker,
     kernel,
     compileInWorker: worker,
+    // Alpine starts in 48 MiB; 256 leaves room for apk and CLI work without
+    // reserving the 512 MiB-2 GiB the SDK picks from navigator.deviceMemory.
+    memoryMiB: 256,
     distro: new URL(DISTRO_PATH, location.href).href,
     disks: [{ kind: "data", template: "bundled", mode: "persistent", backend: worker ? "opfs" : "idb", optional: true }],
-    net: wisp ? { kind: "net", backend: { kind: "wisp", servers: [wisp] } } : undefined,
+    net: { kind: "net", backend: { kind: "wisp", servers: [relayUrl(wisp)] } },
   } as never);
 }

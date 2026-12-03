@@ -4,44 +4,41 @@ Defined once in `src/index.css`. Nothing outside this set.
 
 | Group | Values |
 | --- | --- |
-| Ground | `--ground` #050506, `--ground-soft` #0b0b0e, `--surface` #0f0f12, `--surface-2` #18181c |
-| Lines | `--line` white 8%, `--line-strong` white 15% |
-| Ink | `--ink` #f6f6f7, `--ink-muted` #a6a6ae (4.5:1 or better on glass) |
-| State | `--danger` #f66d67, `--ok` #75d78d |
-| Aurora | `--aurora-violet`, `--aurora-teal`: the only colour in the room |
-| Glass | `--glass-tint` (26 26 32 / 0.36), `--glass-edge` white 10%, `--glass-edge-lit` white 26%, `--glass-shine` white 17%, `--glass-field` white 4.5%; blur 26 px, saturate 190%, brightness 1.18; `#liquid` / `#liquid-soft` SVG displacement in Chromium |
-| Radii | control 8 px, card 12 px, panel 16 px, pill 999 px |
-| Easing | `--ease-out` cubic-bezier(0.23, 1, 0.32, 1); `--ease-liquid` cubic-bezier(0.22, 0.61, 0.24, 1); 140 ms controls, 180–200 ms surfaces, 28 s aurora drift |
-| Type | Geist Variable / Geist Mono Variable (`@fontsource-variable`, unkernel's own faces); sizes 11, 12, 13, 14, 16, 18 px |
+| Ground | `--ground` #070708, `--rail` #09090b, `--surface` #0c0c0f, `--surface-2` #121216, `--surface-3` #1a1a1f |
+| Lines | `--line` white 8%, `--line-soft` white 5.5%, `--line-strong` white 15% |
+| Ink | `--ink` #f3f3f4, `--ink-muted` #a2a2aa, `--ink-dim` #85858d |
+| State | `--danger` #f27771, `--ok` #7fd394 |
+| Light | `--aurora-violet` 0.2, `--aurora-teal` 0.12: a still pool under the floor |
+| Radii | control 8 px, card 12 px, tags 4 px |
+| Easing | `--ease-out` cubic-bezier(0.23, 1, 0.32, 1); 120 ms press, 150 ms controls, 220 ms page rise |
+| Type | Geist Variable / Geist Mono Variable; UI 10.5–13.5 px, page titles 15 px, chat 13.5 px |
 
 ## Material
 
-Achroma is the room: a near-black ground, white ink, hairline lines, no colour
-except the aurora under the floor and the state dots. Liquid is how the room is
-furnished: every surface above the ground is a pane cut from it.
+Achroma is the room: near-black ground, white ink, 1 px lines, one cold light
+low in the frame. Clean is how it is furnished: flat panes, no gloss, no blur
+behind content, no grain and no motion in the light.
 
 | Class | What it is |
 | --- | --- |
-| `.glass-bar` | The browser top bar: glass, hairline bottom edge, backdrop refraction |
-| `.glass-panel` | Sidebar and chat rail: a full-height pane, lighter at its top edge, dark at its right |
-| `.glass-card` | A floating sheet of glass: settings, Bandit, hosts, dialogs, the sign-in card |
-| `.glass-drawer`, `.glass-sheet` | Overlays (phone sidebar, phone chat list) with the same rim |
-
-The recipe, in order: a radial top-left sheen, a diagonal body gradient, a faint
-wet streak, the tint; a 1 px lit rim (bright top-left, gone bottom-right); a top
-inner highlight and a dark bottom inner edge; a wide soft shadow; a cold halo; and
-a blurred, over-saturated backdrop. Chromium also displaces the backdrop through
-an SVG turbulence map (`#liquid`), so what passes under a pane bends at its edge.
-Engines that reject `url()` in `backdrop-filter` keep the blur.
-
-Companion cuts: `.field` (inputs, frosted), `.address` (the address pill, the one
-element that visibly refracts), `.tab-on` (a lit white pill), `.bubble-user`
-(glass at 8%), `.glass-tile` (shortcut squares), `.press` (140 ms scale-down).
+| `.bar` | Top bar: ground at 92% with a hairline bottom edge and a light backdrop blur |
+| `.rail` | Sidebar and chat rail: a flat rail from #0a0a0c to #09090b, hairline on its right |
+| `.card` | Page card, dialogs, sign-in: `--surface`, 1 px border, 12 px radius, one inset highlight |
+| `.drawer` | Phone overlays: #0a0a0c, hairline edge, one deep shadow |
+| `.tile` | Shortcut key: surface + hairline, lifts to surface-2 on hover |
+| `.field` | Inputs and selects: #0a0a0c, hairline, 8 px radius; focus is a brighter line + 3 px halo |
+| `.address` | Address bar: the same cut, 8 px radius |
+| `.tab-on` | The selected tab: 7% white fill with an inset hairline |
+| `.bubble-user` | User turn: surface-2 slab, hairline, 12 px radius |
+| `.composer` | Message box + send button in one 12 px pane; focus lifts the edge |
+| `.code`, `.inline-code` | Fenced blocks and inline commands |
 
 Rules:
 
-- The terminal is solid black (`--terminal-pane` / `.terminal-pane`): text over
-  glass is the one thing the material must never touch.
-- One accent: the aurora. Brand marks are inked in `currentColor`.
-- Motion is slow and optional: the aurora drifts, the selected tab is still, the
-  lattice loader waves; `prefers-reduced-motion` turns all of it off.
+- The terminal is solid black (`.terminal-pane`). Text over a surface is never
+  dimmed by a material.
+- One accent: the light under the floor. Everything else is ink and grey.
+- Icons are Lucide at 1.6–1.7 stroke; page icons are 16 px, controls 14–16 px.
+- Separation comes from 1 px lines and one luminance step, not shadows.
+- Motion is limited to presses and a 220 ms page rise; `prefers-reduced-motion`
+  removes it.

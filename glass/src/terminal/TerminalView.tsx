@@ -30,7 +30,9 @@ export function TerminalView({ vm }: { vm: Vm }) {
       fontSize: 14,
       lineHeight: 1.25,
       theme: THEME,
-      scrollback: 5000,
+      // 500 lines is a few screens of history; 5000 held tens of MiB in the
+      // worst case on a long-running shell.
+      scrollback: 500,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);

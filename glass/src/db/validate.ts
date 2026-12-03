@@ -1,4 +1,3 @@
-import { parseTarget } from "../hosts/parseTarget";
 import { COLUMNS, EXPORT_TABLES } from "./schema";
 
 export type Cell = string | number | null;
@@ -23,9 +22,6 @@ export function validateDump(input: unknown): Dump {
       for (const [k, v] of Object.entries(row)) {
         if (!COLUMNS[table].includes(k)) throw new DumpError(`${table} has no column "${k}".`);
         if (!isCell(v)) throw new DumpError(`${table}.${k} in row ${i + 1} has a bad value.`);
-      }
-      if (table === "hosts" && !parseTarget(`${row.user}@${row.host}:${row.port}`)) {
-        throw new DumpError(`hosts row ${i + 1} is not a valid user@host:port.`);
       }
       return row as Row;
     });

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
+import type { Clerk } from "@clerk/clerk-js/no-rhc";
 import { Button } from "@/components/ui/button";
 import { isAllowed } from "./allow";
-import { clerk, loadClerk, signInWithGoogle, signOut } from "./clerk";
+import { loadClerk, signInWithGoogle, signOut } from "./clerk";
 
 type Gate = { kind: "checking" } | { kind: "out"; error?: string } | { kind: "in" };
 
@@ -12,7 +13,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true;
-    const check = async () => {
+    let off: (() => void) | undefined;
+
+    const check = async (clerk: Clerk) => {
       const ok = await isAllowed(clerk.user ?? null);
       if (!live) return;
       if (ok) return setGate({ kind: "in" });
@@ -21,13 +24,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
         if (live) setGate({ kind: "out", error: "That Google account cannot open this site." });
       } else setGate((g) => (g.kind === "out" ? g : { kind: "out" }));
     };
+
     loadClerk()
-      .catch(() => live && setGate({ kind: "out", error: "Sign-in failed. Try again." }))
-      .then(check);
-    const off = clerk.addListener(() => void check());
+      .then((clerk) => {
+        if (!live) return;
+        off = clerk.addListener(() => void check(clerk));
+        return check(clerk);
+      })
+      .catch(() => live && setGate({ kind: "out", error: "Sign-in failed. Try again." }));
+
     return () => {
       live = false;
-      off();
+      off?.();
     };
   }, []);
 
@@ -53,19 +61,22 @@ function SignInCard({ gate }: { gate: Gate }) {
 
   return (
     <main className="fixed inset-0 grid place-items-center p-4">
-      <div className="aurora" aria-hidden />
-      <div className="grain" aria-hidden />
-      <section className="glass-card rise relative z-[2] w-[min(400px,100%)] p-6">
-        <h1 className="text-lg font-semibold leading-tight">unkernel Glass</h1>
-        <p className="mt-2 text-sm leading-relaxed text-pretty text-ink-muted">
-          Sign in with the owner's Google account to start Linux.
+      <div className="light" aria-hidden />
+      <section className="card relative z-[2] w-[min(380px,100%)] p-6">
+        <div className="brand-row">
+          <span className="brand-dot" aria-hidden />
+          <span className="brand-word">Glass</span>
+        </div>
+        <h1 className="text-lg font-semibold leading-tight">Sign in to browse</h1>
+        <p className="mt-2 text-[13px] leading-relaxed text-pretty text-ink-muted">
+          Sign in with the owner's Google account. The browser, the proxy and the machine start after this.
         </p>
         {shown && (
           <p role="alert" className="mt-3 text-sm text-destructive">
             {shown}
           </p>
         )}
-        <Button className="press mt-5 w-full" disabled={gate.kind === "checking" || busy} onClick={start}>
+        <Button className="press mt-5 h-9 w-full" disabled={gate.kind === "checking" || busy} onClick={start}>
           <GoogleMark />
           {gate.kind === "checking" ? "Checking sign-in…" : busy ? "Opening Google…" : "Continue with Google"}
         </Button>

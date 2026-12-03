@@ -7,7 +7,7 @@ export function BootNotice({ status, onReboot }: { status: VmStatus; onReboot: (
   return (
     <div
       role="alert"
-      className="glass-card rise absolute top-1/2 left-1/2 z-10 w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 p-6"
+      className="card rise absolute top-1/2 left-1/2 z-10 w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 p-6"
     >
       <h2 className="text-base font-semibold">{failed ? "Linux could not start" : "Linux stopped"}</h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-muted">

@@ -1,18 +1,23 @@
-import { Flag, MessageSquare, Server, Settings, Terminal } from "lucide-react";
-import { ChatPage } from "../ai/ChatPage";
-import { BanditPanel } from "../bandit/BanditPanel";
-import { HostsPanel } from "../hosts/HostsPanel";
-import { SettingsPanel } from "../settings/SettingsPanel";
-import type { PageDef } from "./types";
+import { lazy, type ComponentType } from "react";
+import { PAGE_META } from "./meta";
+import type { PageDef, PageProps } from "./types";
 
-export const PAGES: PageDef[] = [
-  { id: "terminal", label: "Terminal", icon: Terminal },
-  { id: "claude", label: "Claude", icon: MessageSquare, component: ChatPage },
-  { id: "bandit", label: "Bandit", icon: Flag, component: BanditPanel },
-  { id: "hosts", label: "SSH hosts", icon: Server, component: HostsPanel },
-  { id: "settings", label: "Settings", icon: Settings, component: SettingsPanel },
-];
+/** Each component is its own chunk: the terminal boots without loading the
+ *  chat, SQLite, settings or the proxy engine. */
+const lazyPage = (load: () => Promise<{ default: ComponentType<PageProps> }>) => lazy(load);
 
-export const terminalPage = PAGES[0].id;
+const BrowserRoute = lazyPage(() => import("../browser/BrowserRoute").then((m) => ({ default: m.BrowserRoute })));
+const ChatPage = lazyPage(() => import("../ai/ChatPage").then((m) => ({ default: m.ChatPage })));
+const SettingsPanel = lazyPage(() => import("../settings/SettingsPanel").then((m) => ({ default: m.SettingsPanel })));
+
+const COMPONENTS: Record<string, PageDef["component"]> = {
+  browser: BrowserRoute,
+  claude: ChatPage,
+  settings: SettingsPanel,
+};
+
+export const PAGES: PageDef[] = PAGE_META.map((page) => ({ ...page, component: COMPONENTS[page.id] }));
+
+export const terminalPage = PAGE_META[0].id;
 
 export const pageById = (id: string) => PAGES.find((p) => p.id === id) ?? null;
